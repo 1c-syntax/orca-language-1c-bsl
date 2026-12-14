@@ -37,6 +37,13 @@ if (!["data", "declarative", "sandboxed-ui", "trusted-worker"].includes(manifest
 }
 if (!/^\^?>=?\d/.test(manifest.engines?.orca ?? "")) fail("engines.orca is required");
 
+// --- reserved names (onorca.dev listing policy) ---
+const reserved = ["orca", "official", "anthropic", "openai", "github", "stablyai"];
+if (reserved.some((r) => manifest.id.startsWith(r))) fail(`id is reserved for official plugins: ${manifest.id}`);
+if (reserved.some((r) => manifest.publisher.startsWith(r))) fail(`publisher is reserved: ${manifest.publisher}`);
+if (/^orca\b/i.test(manifest.name)) fail("display name must not start with the word Orca");
+if (/official orca/i.test(manifest.name)) fail('display name must not say "Official Orca"');
+
 // --- syntaxes ---
 const syntaxes = manifest.contributes?.syntaxes;
 if (!Array.isArray(syntaxes) || syntaxes.length === 0) fail("contributes.syntaxes must be a non-empty array");
