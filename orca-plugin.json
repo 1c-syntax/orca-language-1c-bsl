@@ -3,7 +3,7 @@
   "id": "orca-language-1c-bsl",
   "publisher": "1c-syntax",
   "name": "1C (BSL) Syntax",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "execution": "data",
   "description": "Syntax highlighting for 1C:Enterprise 8 (BSL), OneScript and 1C query language files.",
   "license": "MIT",
@@ -19,7 +19,10 @@
         "scopeName": "source.bsl",
         "path": "syntaxes/1c.tmLanguage.json",
         "configuration": "syntaxes/language-configuration.json",
-        "extensions": [".bsl", ".os"]
+        "extensions": [
+          ".bsl",
+          ".os"
+        ]
       },
       {
         "id": "sdbl",
@@ -27,7 +30,10 @@
         "scopeName": "source.sdbl",
         "path": "syntaxes/1c-query.tmLanguage.json",
         "configuration": "syntaxes/sdbl-language-configuration.json",
-        "extensions": [".sdbl", ".query"]
+        "extensions": [
+          ".sdbl",
+          ".query"
+        ]
       }
     ]
   },
