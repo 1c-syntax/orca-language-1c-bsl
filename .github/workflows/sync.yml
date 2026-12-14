@@ -1,0 +1,60 @@
+name: sync-grammars
+
+on:
+  schedule:
+    - cron: "0 6 * * 1" # Mondays 06:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch upstream files
+        id: upstream
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          REPO="1c-syntax/vsc-language-1c-bsl"
+          SHA="$(gh api "repos/$REPO/commits/master" --jq .sha)"
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          for f in syntaxes/1c.tmLanguage.json syntaxes/1c-query.tmLanguage.json; do
+            curl -fsSL "https://raw.githubusercontent.com/$REPO/$SHA/$f" -o "$f"
+          done
+          curl -fsSL "https://raw.githubusercontent.com/$REPO/$SHA/LICENSE.md" -o syntaxes/1c-LICENSE.txt
+
+      - name: Bump plugin version
+        run: |
+          node -e '
+            const { readFileSync, writeFileSync } = require("node:fs");
+            const p = "orca-plugin.json";
+            const m = JSON.parse(readFileSync(p, "utf8"));
+            const [a, b, c] = m.version.split(".").map(Number);
+            m.version = `${a}.${b}.${c + 1}`;
+            writeFileSync(p, JSON.stringify(m, null, 2) + "\n");
+            console.log("version:", m.version);
+          '
+
+      - name: Create pull request
+        id: pr
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ github.token }}
+          commit-message: "chore: sync grammars from vsc-language-1c-bsl@master"
+          title: "Sync grammars from vsc-language-1c-bsl"
+          body: |
+            Synced TextMate grammars and license from `1c-syntax/vsc-language-1c-bsl@master`
+            (upstream commit ${{ steps.upstream.outputs.sha }}).
+
+            Plugin version bumped — merge, then tag `v<version>` to release.
+          branch: sync/grammars
+          delete-branch: true
+
+      - name: Report
+        if: steps.pr.outputs.pull-request-number
+        run: echo "PR created: ${{ steps.pr.outputs.pull-request-url }}"

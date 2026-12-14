@@ -1,0 +1,51 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Validate
+        run: node scripts/validate.mjs
+
+      - name: Check tag matches manifest version
+        run: |
+          VERSION="v$(node -e 'console.log(require("./orca-plugin.json").version)')"
+          if [ "$VERSION" != "${{ github.ref_name }}" ]; then
+            echo "tag ${{ github.ref_name }} does not match manifest version $VERSION"
+            exit 1
+          fi
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${{ github.ref_name }}" --generate-notes
+
+  check-listing:
+    needs: release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wait for onorca.dev listing
+        run: |
+          URL="https://www.onorca.dev/plugins/1c-syntax/orca-language-1c-bsl"
+          for i in $(seq 1 20); do
+            if curl -fsSL -o /dev/null "$URL"; then
+              echo "listed: $URL"
+              exit 0
+            fi
+            echo "not listed yet (attempt $i/20), waiting..."
+            sleep 30
+          done
+          echo "plugin did not appear at $URL within 10 minutes — check onorca.dev"
+          exit 1
