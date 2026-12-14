@@ -57,4 +57,5 @@ jobs:
 
       - name: Report
         if: steps.pr.outputs.pull-request-number
-        run: echo "PR created: ${{ steps.pr.outputs.pull-request-url }}"
+        run: |
+          echo 'PR created: ${{ steps.pr.outputs.pull-request-url }}'
