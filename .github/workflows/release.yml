@@ -40,12 +40,15 @@ jobs:
         run: |
           URL="https://www.onorca.dev/plugins/1c-syntax/orca-language-1c-bsl"
           for i in $(seq 1 20); do
-            if curl -fsSL -o /dev/null "$URL"; then
+            PAGE="$(curl -fsSL "$URL" 2>/dev/null || true)"
+            if [ -n "$PAGE" ] && ! printf '%s' "$PAGE" | grep -q "Waiting for the indexer"; then
               echo "listed: $URL"
               exit 0
             fi
-            echo "not listed yet (attempt $i/20), waiting..."
+            echo "waiting for the indexer (attempt $i/20)..."
             sleep 30
           done
-          echo "plugin did not appear at $URL within 10 minutes — check onorca.dev"
-          exit 1
+          echo "WARNING: plugin still pending on onorca.dev after 10 minutes."
+          echo "The indexer runs every 30 minutes - it will appear without any action."
+          echo "Check: $URL"
+          exit 0
