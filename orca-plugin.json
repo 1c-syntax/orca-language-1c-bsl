@@ -19,7 +19,10 @@
         "scopeName": "source.bsl",
         "path": "syntaxes/1c.tmLanguage.json",
         "configuration": "syntaxes/language-configuration.json",
-        "extensions": [".bsl", ".os"]
+        "extensions": [
+          ".bsl",
+          ".os"
+        ]
       },
       {
         "id": "sdbl",
@@ -27,7 +30,10 @@
         "scopeName": "source.sdbl",
         "path": "syntaxes/1c-query.tmLanguage.json",
         "configuration": "syntaxes/sdbl-language-configuration.json",
-        "extensions": [".sdbl", ".query"]
+        "extensions": [
+          ".sdbl",
+          ".query"
+        ]
       }
     ]
   },
