@@ -39,12 +39,19 @@ jobs:
       - name: Wait for onorca.dev listing
         run: |
           URL="https://www.onorca.dev/plugins/1c-syntax/orca-language-1c-bsl"
+          VERSION="$(node -e 'console.log(require("./orca-plugin.json").version)')"
           for i in $(seq 1 20); do
             PAGE="$(curl -fsSL "$URL" 2>/dev/null || true)"
             if printf '%s' "$PAGE" | grep -qE "found one thing to fix|Reserved name|isn't allowed"; then
-              printf '%s\n' "$PAGE" | grep -oE "(Reserved name|found one thing to fix)[^<]*" | head -5
-              echo "ERROR: the indexer rejected this release - fix and push a new version tag"
-              exit 1
+              CHECKED="$(printf '%s' "$PAGE" | grep -oE 'checked v[0-9.]+' | head -1 | grep -oE '[0-9.]+')"
+              if [ -n "$CHECKED" ] && [ "$CHECKED" != "$VERSION" ]; then
+                echo "stale page: indexer verdict is for v$CHECKED, release is v$VERSION - treating as pending"
+              else
+                printf '%s\n' "$PAGE" | grep -oE '(Reserved name|found one thing to fix)[^<]*' | head -5
+                echo "ERROR: the indexer rejected v$VERSION - fix and push a new version tag"
+                exit 1
+              fi
+              break
             fi
             if [ -n "$PAGE" ] && ! printf '%s' "$PAGE" | grep -qE "Not listed yet|Waiting for the indexer|hasn't been checked yet"; then
               echo "listed: $URL"
@@ -53,7 +60,6 @@ jobs:
             echo "waiting for the indexer (attempt $i/20)..."
             sleep 30
           done
-          echo "WARNING: plugin still pending on onorca.dev after 10 minutes."
-          echo "The indexer runs every 30 minutes - it will appear without any action."
-          echo "Check: $URL"
+          echo "WARNING: plugin not confirmed listed on onorca.dev; the indexer runs every 30 minutes."
+          echo "Check manually: $URL"
           exit 0
